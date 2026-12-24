@@ -1,5 +1,6 @@
 // Dock Wave · settings, kept as JSON in %APPDATA%\Dock Wave\settings.json so they survive a restart.
 // Every setting and default is the Mac's (Settings.swift); `taskbar` is new on Windows.
+// Needs: nothing. Gives: Settings.Shared, the look and colour enums, Titles (the menu's names for them).
 using System.Text.Json;
 using System.Text.Json.Nodes;
 

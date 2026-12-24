@@ -3,6 +3,7 @@
 // close and the centred group shifts (Mac update item 7: the looks keep up when the Dock changes size).
 // It waits on UI Automation's events (structure changed, bounding rectangle changed), never a fast poll; when the
 // events can't be had, it checks once a second instead.
+// Needs: UI Automation, Native.cs. Gives: IconGroupTracker (the apps group's and tray's spans, for OverlayDock.cs).
 using System.Runtime.InteropServices;
 using static DockWave.Native;
 

@@ -3,6 +3,7 @@
 // "lighter" light, linear and radial gradients, round-cornered clips, round-capped strokes), so the looks
 // could be ported line for line and keep their exact maths. Shapes are tessellated here, on the CPU, into
 // device-pixel triangles; the GPU fills them, works out the gradients per pixel and blends the light.
+// Needs: nothing. Gives: Canvas, CanvasList, Affine, RGBA, Paint (Looks*.cs draw on it, GpuEngine.cs reads it).
 using System.Numerics;
 using System.Runtime.InteropServices;
 

@@ -10,6 +10,7 @@
 //   --send <command>                      tells the running copy: on | off | quit | menu <file> | click <A/B> | state <file>
 //                                         | update-check <file> | update-install
 //   --check-composition <file>            can DirectComposition bind to the looks' window styles? (written to the file)
+// Needs: TrayApp.cs, Settings.cs, Wiring.cs. Gives: the entry point and AppOptions' values.
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using static DockWave.Native;

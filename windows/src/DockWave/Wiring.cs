@@ -1,5 +1,6 @@
 // Dock Wave · where the app gets its renderer and its sound from: the real DockWave.Render and DockWave.Audio parts.
 // `--stubs` swaps in the stubs below, which the shell's own tests use (no drawing, made-up sound).
+// Needs: DockWave.Render, DockWave.Audio. Gives: Wiring (the surfaces and sound Overlay.cs uses), StubSurface, StubAudio.
 using System.Diagnostics;
 using DockWave.Core;
 

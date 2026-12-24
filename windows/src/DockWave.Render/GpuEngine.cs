@@ -2,6 +2,7 @@
 // Windows). Canvas.cs records each frame's shapes; this file turns them into GPU passes: one half-size pass per glass
 // picture, then the main pass, 4× multisampled for smooth edges, then one last pass that averages the 2× drawing
 // down into the window (on the Mac the layer's linear minification filter does that last step).
+// Needs: Canvas.cs (the recorded shapes), Direct3D 11. Gives: GpuEngine, Targets (used by LooksSurface.cs).
 using System.Runtime.InteropServices;
 using Vortice.D3DCompiler;
 using Vortice.Direct3D;

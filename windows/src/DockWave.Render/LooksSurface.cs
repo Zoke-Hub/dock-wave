@@ -1,6 +1,7 @@
 // Dock Wave · a see-through surface that shows one place's looks (the Dock, or the screen's bottom edge), drawn with
 // Direct3D 11 and shown through DirectComposition with per-pixel alpha (LooksView in MetalRenderer.swift).
 // The app makes the window (click-through, WS_EX_NOREDIRECTIONBITMAP, topmost); this only draws into it.
+// Needs: Looks*.cs, Canvas.cs, GpuEngine.cs, ILookSurface (Core). Gives: LooksSurface, OffscreenLooks (RenderCheck).
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using DockWave.Core;

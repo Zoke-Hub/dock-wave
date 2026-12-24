@@ -4,6 +4,7 @@
 //   DockWave        the tray app               (port of main.swift, Overlay.swift, Settings.swift, Palette.swift,
 //                                               with the taskbar in place of DockTracker.swift)
 // Change this file only at the join; a part that needs more keeps it inside its own project and says so.
+// Needs: nothing. Gives: FrameState, ILookSurface, IAudioSource, MusicApp.
 using System;
 using System.Collections.Generic;
 

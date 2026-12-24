@@ -1,5 +1,6 @@
 // Dock Wave · the sound analysis of AudioEngine.swift (bandsOf, analyse), and the mixer that turns one capture per
 // app into the one stereo stream the Mac's tap gave (its stereo mixdown of all the tapped processes).
+// Needs: nothing outside this file. Gives: Spectrum (the bands and beats), Mixer (used by Listener.cs).
 namespace DockWave.Audio;
 
 /// 48 log-spaced bands from 40 Hz to 16 kHz for the mix and for each channel on its own, from one 2048-sample

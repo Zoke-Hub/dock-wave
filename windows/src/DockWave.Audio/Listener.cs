@@ -5,6 +5,7 @@
 // cost): an app that has made no sound for a second is read every 50 ms instead of at every packet (its 100 ms buffer
 // holds them), so a quiet browser or player doesn't wake the thread 100 times a second. The moment one of its packets
 // holds sound it is read at every packet again.
+// Needs: Native.cs (WASAPI), MusicApps.cs (which apps), Analysis.cs (Mixer, Spectrum). Gives: Listener, Capture.
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.InteropServices;

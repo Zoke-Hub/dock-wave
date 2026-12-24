@@ -1,5 +1,6 @@
 // Dock Wave · the apps it listens to: the built-in Windows list (AudioEngine.musicApps on the Mac), the menu's
 // choices on top of it, which of them are installed, and which are running right now.
+// Needs: Native.cs (the process list). Gives: MusicApps, AppFilter, ProcessScan.
 using System.Runtime.InteropServices;
 using DockWave.Core;
 using Microsoft.Win32;

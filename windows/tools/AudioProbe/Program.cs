@@ -3,6 +3,7 @@
 // Before that it checks the analysis on made-up numbers (no sound involved): the bands against a plain DFT of the
 // Swift's own sums, and Tick's beats and notes. Usage: AudioProbe [seconds] [--skip exe,exe]
 // --skip leaves those built-in apps out (as the menu does), e.g. to time the engine on apps that are all silent.
+// Needs: DockWave.Audio. Gives: a console tool only.
 using System.Diagnostics;
 using DockWave.Audio;
 

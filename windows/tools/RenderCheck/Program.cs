@@ -4,6 +4,7 @@
 //                                  each with the FrameState of its last frame as JSON beside it; never overwrites
 //   RenderCheck live <seconds>     one click-through, topmost window along the bottom of the screen, just above the
 //                                  taskbar, running case 1 with moving fake sound; prints fps, CPU and memory, closes
+// Needs: DockWave.Render (OffscreenLooks, LooksSurface). Gives: a console tool only.
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.InteropServices;

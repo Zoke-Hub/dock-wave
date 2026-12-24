@@ -1,5 +1,7 @@
 // Dock Wave · the tray app: the icon, its menu (in the Mac menu's order), the settings it changes, the colours,
 // the status lines and the small status file. The port of main.swift.
+// Needs: Overlay.cs, Settings.cs, Palette.cs, Cover.cs, Icons.cs, TranslucentTb.cs; updates in TrayApp.Updates.cs.
+// Gives: TrayApp, MenuBuilder, MenuTheme, AppOptions.
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;

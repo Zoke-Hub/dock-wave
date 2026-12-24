@@ -1,5 +1,6 @@
 // Dock Wave · the tray glyph (the logo's bars and floor, from dockpulse-menubar.svg), the colour swatches and the
 // status icons in the menu, all drawn as vectors at the screen's own size so they stay sharp.
+// Needs: Palette.cs (Rgb), Native.cs. Gives: Icons (for TrayApp.cs).
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;

@@ -1,5 +1,6 @@
 // Dock Wave · one see-through window the looks are drawn into (through DirectComposition, by the renderer).
 // Clicks pass straight through it, it never takes focus, and it isn't in Alt+Tab or on the taskbar.
+// Needs: Native.cs. Gives: LookWindow (Place, Show, SetZ, Hide), for Overlay.cs.
 using System.Runtime.InteropServices;
 using static DockWave.Native;
 

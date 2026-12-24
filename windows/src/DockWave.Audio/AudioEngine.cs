@@ -1,5 +1,6 @@
 // Dock Wave · listens to music and video apps through WASAPI process loopback (sound only, never the screen)
 // and turns it into frequency bands. The Windows port of AudioEngine.swift: same numbers, same names, same ranges.
+// Needs: Listener.cs (the audio thread), MusicApps.cs, Analysis.cs, IAudioSource (Core). Gives: AudioEngine.
 using System.Diagnostics;
 using DockWave.Core;
 

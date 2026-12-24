@@ -1,5 +1,6 @@
 // Dock Wave · finds the taskbar (the Windows stand-in for the Dock): where it is, whether it auto-hides, whether
 // it's showing now, and whether a full-screen app is in front. The port of DockTracker.swift for option B.
+// Needs: Native.cs. Gives: TaskbarTracker, TaskbarGeometry, TaskbarEdge, Foreground, Simulation (the tests' states).
 using System.Runtime.InteropServices;
 using static DockWave.Native;
 

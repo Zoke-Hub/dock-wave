@@ -1,4 +1,5 @@
 // Dock Wave · the Win32 calls the app shell uses (windows, the taskbar, the tray icon, menus, the compositor clock).
+// Needs: nothing. Gives: Native (calls, RECT and the other structs, the constants).
 using System.Runtime.InteropServices;
 
 namespace DockWave;

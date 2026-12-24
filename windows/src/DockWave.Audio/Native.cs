@@ -1,6 +1,7 @@
 // Dock Wave · the Windows calls the audio engine needs: WASAPI process loopback (to hear one app's sound and its
 // children's), the device and session lists (to hear when an app starts making sound), the shell hook (to hear when
 // an app opens) and the process list. Every COM method returns its HRESULT, so a failure can be named exactly.
+// Needs: nothing. Gives: Native (the audio part's Windows calls and COM interfaces).
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
