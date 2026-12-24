@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- the Windows 10 SDK target gives the media controls the Cover colour reads (Windows.Media.Control) -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Dock Wave</AssemblyName>
+    <RootNamespace>DockWave</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\DockWave.ico</ApplicationIcon>
+    <Product>Dock Wave</Product>
+    <!-- the same version as the Mac app; GitHub release tags are v<Version> (Updater.cs) -->
+    <Version>0.9.5</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <AssemblyTitle>Dock Wave</AssemblyTitle>
+    <!-- Runtime settings for a small app that is always on, each measured on its own: no ICU loaded (2 MB less), as
+         the app shows no text formatted by culture; and no background GC thread, as the heap stays small and a frame
+         allocates nothing. (Tiered compilation stays on: without it the frames cost a fifth more CPU, for 12 MB less.) -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DockWave.Core\DockWave.Core.csproj" />
+    <ProjectReference Include="..\DockWave.Audio\DockWave.Audio.csproj" />
+    <ProjectReference Include="..\DockWave.Render\DockWave.Render.csproj" />
+  </ItemGroup>
+</Project>

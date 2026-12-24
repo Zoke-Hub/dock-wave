@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{704EE5E5-E7A5-4825-A268-F3FA4D2C10C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DockWave.Core", "src\DockWave.Core\DockWave.Core.csproj", "{5B33A747-948D-4FAB-8629-FA544FD04B87}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DockWave.Audio", "src\DockWave.Audio\DockWave.Audio.csproj", "{FC810FE9-67D4-4C04-AF24-6B08C1CFA7B4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DockWave.Render", "src\DockWave.Render\DockWave.Render.csproj", "{0C5266D5-2C66-4D02-8E7F-C53A9F5400C1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DockWave", "src\DockWave\DockWave.csproj", "{582A7CD8-8F6F-4D82-89BE-C4999EE97E25}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{49DCC4F4-9716-4781-8FAA-3611B19D10A1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioProbe", "tools\AudioProbe\AudioProbe.csproj", "{71EEBB92-C710-4A9C-AC72-0AA8438DD22F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RenderCheck", "tools\RenderCheck\RenderCheck.csproj", "{907CE68F-2DA6-45EE-BCE4-C2060029577E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5B33A747-948D-4FAB-8629-FA544FD04B87}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5B33A747-948D-4FAB-8629-FA544FD04B87}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5B33A747-948D-4FAB-8629-FA544FD04B87}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5B33A747-948D-4FAB-8629-FA544FD04B87}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FC810FE9-67D4-4C04-AF24-6B08C1CFA7B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FC810FE9-67D4-4C04-AF24-6B08C1CFA7B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FC810FE9-67D4-4C04-AF24-6B08C1CFA7B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FC810FE9-67D4-4C04-AF24-6B08C1CFA7B4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0C5266D5-2C66-4D02-8E7F-C53A9F5400C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0C5266D5-2C66-4D02-8E7F-C53A9F5400C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0C5266D5-2C66-4D02-8E7F-C53A9F5400C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0C5266D5-2C66-4D02-8E7F-C53A9F5400C1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{582A7CD8-8F6F-4D82-89BE-C4999EE97E25}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{582A7CD8-8F6F-4D82-89BE-C4999EE97E25}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{582A7CD8-8F6F-4D82-89BE-C4999EE97E25}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{582A7CD8-8F6F-4D82-89BE-C4999EE97E25}.Release|Any CPU.Build.0 = Release|Any CPU
+		{71EEBB92-C710-4A9C-AC72-0AA8438DD22F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{71EEBB92-C710-4A9C-AC72-0AA8438DD22F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{71EEBB92-C710-4A9C-AC72-0AA8438DD22F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{71EEBB92-C710-4A9C-AC72-0AA8438DD22F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{907CE68F-2DA6-45EE-BCE4-C2060029577E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{907CE68F-2DA6-45EE-BCE4-C2060029577E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{907CE68F-2DA6-45EE-BCE4-C2060029577E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{907CE68F-2DA6-45EE-BCE4-C2060029577E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5B33A747-948D-4FAB-8629-FA544FD04B87} = {704EE5E5-E7A5-4825-A268-F3FA4D2C10C7}
+		{FC810FE9-67D4-4C04-AF24-6B08C1CFA7B4} = {704EE5E5-E7A5-4825-A268-F3FA4D2C10C7}
+		{0C5266D5-2C66-4D02-8E7F-C53A9F5400C1} = {704EE5E5-E7A5-4825-A268-F3FA4D2C10C7}
+		{582A7CD8-8F6F-4D82-89BE-C4999EE97E25} = {704EE5E5-E7A5-4825-A268-F3FA4D2C10C7}
+		{71EEBB92-C710-4A9C-AC72-0AA8438DD22F} = {49DCC4F4-9716-4781-8FAA-3611B19D10A1}
+		{907CE68F-2DA6-45EE-BCE4-C2060029577E} = {49DCC4F4-9716-4781-8FAA-3611B19D10A1}
+	EndGlobalSection
+EndGlobal
