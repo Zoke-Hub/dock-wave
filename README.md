@@ -48,3 +48,7 @@ file. Offline, nothing happens and the app keeps working.
    `Dock-Wave-<version>-windows-setup.exe` (`windows/setup/build-setup.ps1`).
 3. Make a release tagged `v<version>` with both files, named exactly so. A release with only one of them updates only
    that computer.
+
+## Licence
+
+MIT: see [LICENSE](LICENSE).
