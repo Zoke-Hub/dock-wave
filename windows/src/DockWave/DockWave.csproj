@@ -15,7 +15,7 @@
     <ApplicationIcon>Assets\DockWave.ico</ApplicationIcon>
     <Product>Dock Wave</Product>
     <!-- the same version as the Mac app; GitHub release tags are v<Version> (Updater.cs) -->
-    <Version>0.9.5</Version>
+    <Version>0.9.6</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyTitle>Dock Wave</AssemblyTitle>
     <!-- Runtime settings for a small app that is always on, each measured on its own: no ICU loaded (2 MB less), as

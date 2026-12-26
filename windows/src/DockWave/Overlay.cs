@@ -404,9 +404,10 @@ public sealed partial class OverlayController : IDisposable
         uint front = g.FrontPid;
         // held only while that same app is still full screen and the look is showing: leaving full screen with the
         // taskbar up ends it (the Mac's fix: without this check the faint look stayed frozen on the desktop).
-        // An auto-hidden taskbar popping up on the desktop is held too, for as long as it stays up.
+        // An auto-hidden taskbar popping up on the desktop is held too, for as long as it stays up, with the look along
+        // its edge. With the looks round the apps the hold ends there, as on the Mac, so the boxes come up with the taskbar.
         bool stillThere = g.FullApp && edgeWin.Visible;
-        bool HoldOk(EdgeLook e) => e.ForFullApp ? e.App == front && stillThere : g.AutoHide && !g.FullApp;
+        bool HoldOk(EdgeLook e) => e.ForFullApp ? e.App == front && stillThere : !dockMode && g.AutoHide && !g.FullApp;
         switch (edgeLook.Kind)
         {
             case var _ when !settings.FullScreenEdge:

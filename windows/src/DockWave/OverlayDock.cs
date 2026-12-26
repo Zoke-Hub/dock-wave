@@ -77,7 +77,7 @@ public sealed partial class OverlayController
     /// Follows the apps group only while the Dock look is wanted, so the B1 look and "off" cost nothing for it.
     private void WatchIcons(bool want)
     {
-        if (want && icons == null) { icons = new IconGroupTracker(); Log("icon group: watching"); }
+        if (want && icons == null) { icons = new IconGroupTracker(Log); Log("icon group: watching"); }
         else if (!want && icons != null) { icons.Dispose(); icons = null; laidGroup = laidTray = null; dockPlaced = false; Log("icon group: stopped"); }
     }
 

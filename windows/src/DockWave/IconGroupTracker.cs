@@ -45,8 +45,11 @@ public sealed class IconGroupTracker : IDisposable
     private long lastEventTicks;          // when the last event came in (Environment.TickCount64)
     private long lastReadTicks;           // when the icons were last read
 
-    public IconGroupTracker()
+    private readonly Action<string>? log;
+
+    public IconGroupTracker(Action<string>? log = null)
     {
+        this.log = log;
         // its own MTA thread: UI Automation's calls go across to Explorer and its events arrive on its own threads, so
         // none of this ever holds up a frame
         thread = new Thread(Run) { Name = "Dock Wave icon group", IsBackground = true };
@@ -78,6 +81,11 @@ public sealed class IconGroupTracker : IDisposable
         try
         {
             uia = (IUIAutomation)new CUIAutomation();
+            // A read under way while Windows builds the taskbar anew (it moved to another side) may never be answered:
+            // it's given up after about ReadLimit instead of Windows' 20 s, and the taskbar is found again.
+            var limits = (IUIAutomation2)uia;
+            limits.ConnectionTimeout = ReadLimit; limits.TransactionTimeout = ReadLimit;
+            log?.Invoke($"icon group: reads are given up after {limits.TransactionTimeout} ms");
             cache = uia.CreateCacheRequest();
             cache.AddProperty(UIA_BoundingRectanglePropertyId);
             cache.AddProperty(UIA_AutomationIdPropertyId);
@@ -102,25 +110,35 @@ public sealed class IconGroupTracker : IDisposable
                 {
                     try
                     {
-                        root = uia.ElementFromHandle(tray);
-                        uia.AddStructureChangedEventHandler(root, TreeScope_Subtree, null, handler);
-                        uia.AddPropertyChangedEventHandler(root, TreeScope_Subtree, null, handler, new[] { UIA_BoundingRectanglePropertyId });
+                        // The icons are read from the taskbar's inner window. The looks' windows are owned by the taskbar
+                        // while they show, and UI Automation lists owned windows inside their owner: read from the top,
+                        // every read went through them too and waited for their frames (about 500 ms, not 30).
+                        // The events are asked for at the top: the inner window's never come.
+                        var inner = FindWindowEx(tray, IntPtr.Zero, "Windows.UI.Composition.DesktopWindowContentBridge", null);
+                        root = uia.ElementFromHandle(inner != IntPtr.Zero ? inner : tray);
+                        var top = uia.ElementFromHandle(tray);
+                        uia.AddStructureChangedEventHandler(top, TreeScope_Subtree, null, handler);
+                        uia.AddPropertyChangedEventHandler(top, TreeScope_Subtree, null, handler, new[] { UIA_BoundingRectanglePropertyId });
                         events = true; How = "events";
                     }
                     catch (Exception ex) { How = "1 s check (events failed: " + ex.Message + ")"; }
                 }
-                Read(root, cond, cache);
-                settleStep = settle.Length;
+                // Windows builds the taskbar anew when it turns upright or flat, and a read can come too early for it:
+                // then it's found again below. Once it reads, the icons are followed while they take their places.
+                if (Read(root, cond, cache)) { Interlocked.Exchange(ref lastEventTicks, Environment.TickCount64); settleStep = 1; }
+                else { root = null; settleStep = settle.Length; }
+                log?.Invoke($"icon group: taskbar {(root == null ? "not readable yet" : "found")}, group {Group}");
             }
 
-            // the next wait: until the next settle read, else (with events) until an event, else a second
+            // the next wait: until the next settle read, else (with events) until an event, else a second; while the
+            // apps group isn't known there may be no event to wait for, so it's looked for again soon
             int timeout;
             if (settleStep < settle.Length)
             {
                 long since = Environment.TickCount64 - Interlocked.Read(ref lastEventTicks);
                 timeout = (int)Math.Max(0, settle[settleStep] - since);
             }
-            else timeout = events && root != null ? Timeout.Infinite : 1000;
+            else timeout = Group == null ? 250 : events && root != null ? Timeout.Infinite : 1000;
             bool woke = wake.WaitOne(timeout);
             if (quitting) break;
             if (refind) continue;
@@ -132,7 +150,7 @@ public sealed class IconGroupTracker : IDisposable
                 if (Environment.TickCount64 - lastReadTicks < 16) continue;
             }
             else if (settleStep < settle.Length) settleStep++;
-            if (root == null) { refind = true; continue; }       // no taskbar yet: look again in a second
+            if (root == null) { refind = true; continue; }       // no taskbar yet: look again
             lastReadTicks = Environment.TickCount64;
             if (!Read(root, cond, cache)) refind = true;          // Explorer gone: find it again
         }
@@ -143,10 +161,13 @@ public sealed class IconGroupTracker : IDisposable
     private bool Read(IUIAutomationElement? root, IUIAutomationCondition? cond, IUIAutomationCacheRequest? cache)
     {
         if (root == null || cond == null || cache == null) return false;
+        long began = Environment.TickCount64;
         try
         {
             var all = root.FindAllBuildCache(TreeScope_Descendants, cond, cache);
             int n = all?.Length ?? 0;
+            long took = Environment.TickCount64 - began;
+            if (took >= 200 || n == 0) log?.Invoke($"icon group: a read took {took} ms, {n} icons");
             int start = int.MaxValue, left = int.MaxValue, right = int.MinValue, tLeft = int.MaxValue, tRight = int.MinValue;
             for (int i = 0; i < n; i++)
             {
@@ -175,7 +196,7 @@ public sealed class IconGroupTracker : IDisposable
             if (p != 0) Interlocked.Exchange(ref packed, p);     // the frame thread reads it every frame
             return true;
         }
-        catch { return false; }
+        catch (Exception ex) { log?.Invoke($"icon group: a read failed after {Environment.TickCount64 - began} ms: {ex.Message}"); return false; }
     }
 
     public void Dispose()
@@ -196,10 +217,11 @@ public sealed class IconGroupTracker : IDisposable
 
     // ---------------------------------------------------------------- UI Automation (UIAutomationClient.h), only what's used
 
+    private const int ReadLimit = 1500;      // ms; a read takes about 30 ms
     private const int UIA_BoundingRectanglePropertyId = 30001, UIA_AutomationIdPropertyId = 30011, UIA_ClassNamePropertyId = 30012;
     private const int TreeScope_Descendants = 4, TreeScope_Subtree = 7;
 
-    [ComImport, Guid("ff48dba4-60ef-4201-aa87-54103eef594e")] private class CUIAutomation { }
+    [ComImport, Guid("e22ad333-b25f-460c-83d0-0581107395c9")] private class CUIAutomation { }      // CUIAutomation8: the one with time limits
 
     // the unused methods before the used ones keep each used one at its place in the table (_N: its slot)
     [ComImport, Guid("30cbe57d-d9d0-452a-ab13-7ac5ac4825ee"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -221,6 +243,20 @@ public sealed class IconGroupTracker : IDisposable
             IUIAutomationStructureChangedEventHandler handler);                                 // 37
         void _38(); void _39(); void _40();
         void RemoveAllEventHandlers();                                                          // 41
+    }
+
+    // IUIAutomation (slots 3 to 57) with the time limits after it
+    [ComImport, Guid("34723aff-0c9d-49d0-9896-7ab52df8cd8a"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IUIAutomation2
+    {
+        void _3(); void _4(); void _5(); void _6(); void _7(); void _8(); void _9(); void _10(); void _11(); void _12(); void _13();
+        void _14(); void _15(); void _16(); void _17(); void _18(); void _19(); void _20(); void _21(); void _22(); void _23(); void _24();
+        void _25(); void _26(); void _27(); void _28(); void _29(); void _30(); void _31(); void _32(); void _33(); void _34(); void _35();
+        void _36(); void _37(); void _38(); void _39(); void _40(); void _41(); void _42(); void _43(); void _44(); void _45(); void _46();
+        void _47(); void _48(); void _49(); void _50(); void _51(); void _52(); void _53(); void _54(); void _55(); void _56(); void _57();
+        void _58(); void _59();
+        int ConnectionTimeout { get; set; }                                                     // 60, 61
+        int TransactionTimeout { get; set; }                                                    // 62, 63
     }
 
     [ComImport, Guid("d22108aa-8ac5-49a5-837b-37bbb3d7591e"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

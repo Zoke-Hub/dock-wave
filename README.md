@@ -11,6 +11,7 @@ Get the setup file for your computer from the [latest release](https://github.co
 ### Windows 10 (1809 or later) and 11
 
 1. Download `Dock-Wave-<version>-windows-setup.exe` and open it.
+   From 0.9.6 on, the setup file looks here for a newer version first and installs that one; offline, it installs its own.
 2. The file isn't code-signed yet, so Windows may say **"Windows protected your PC"**. Click **More info**, then
    **Run anyway**.
 3. The setup installs for you only (no administrator password needed) and asks whether to open Dock Wave when you sign
