@@ -327,7 +327,7 @@ public sealed partial class OverlayController : IDisposable
         th = Math.Max(44, g.ThickDip);
         // the look on the taskbar: B1 along its inner edge, or the Dock looks round its apps group. A switch between the
         // two puts the old one away at once; the new one comes in through its own way in (DockLook)
-        bool wantDock = settings.Taskbar == TaskbarMode.keep && settings.TaskbarLook == TaskbarLook.dock;
+        bool wantDock = settings.TaskbarLook == TaskbarLook.dock;
         if (wantDock != dockMode)
         {
             dockMode = wantDock; laidGroup = null; dockPlaced = false;

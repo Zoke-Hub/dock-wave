@@ -38,12 +38,9 @@ public enum ColourMode
 
 public enum Sensitivity { low, medium, high }
 
-/// Windows only: what Dock Wave does with the taskbar. B ("keep", the default) leaves it as it is and draws the
-/// full-screen look along its top edge; A ("dock") hides its background and draws a Mac Dock round its icons (next).
-public enum TaskbarMode { keep, dock }
-
-/// Windows only: where the look stands on a kept taskbar. "edge" (the default): the full-screen look along the taskbar's
-/// top edge (placement B1). "dock": the Mac's Dock looks round the taskbar's apps group, over the taskbar as it is.
+/// Windows only: where the look stands on the taskbar. "edge" (the default): the full-screen look along the top edge of
+/// Windows' own taskbar (placement B1). "dock": the Mac's Dock looks round the taskbar's apps group, with the taskbar's
+/// background hidden by TranslucentTB where it's installed.
 public enum TaskbarLook { edge, dock }
 
 public static class Titles
@@ -68,7 +65,7 @@ public sealed class Settings
         ("enabled", true), ("style", "bars"), ("outside", true), ("inside", true), ("glass", true), ("fullScreenEdge", false),
         ("fsSides", true), ("fsLight", true), ("waveLook", "silk"), ("waveFromCentre", false), ("barLook", "frosted"),
         ("sensitivity", "medium"), ("colourMode", "gradient"), ("preset", 0), ("gradient", 0), ("customColour", "8FE3FF"),
-        ("taskbar", "keep"), ("taskbarLook", "edge"), ("trayWaves", true),
+        ("taskbarLook", "edge"), ("trayWaves", true),
         ("autoCheckUpdates", true), ("autoInstallUpdates", false),
     };
 
@@ -83,6 +80,7 @@ public sealed class Settings
         JsonObject? read = null;
         try { if (File.Exists(path)) read = JsonNode.Parse(File.ReadAllText(path)) as JsonObject; } catch { /* a broken file: start from the defaults */ }
         d = read ?? new JsonObject();
+        d.Remove("taskbar"); d.Remove("taskbarMode");       // from older versions: "taskbarLook" decides the taskbar too
         // the cached copies the frame thread reads
         Refresh();
     }
@@ -129,7 +127,7 @@ public sealed class Settings
 
     // ---- cached values: plain fields, so the frame thread reads them without touching the JSON ----
     private volatile bool enabled, outside, inside, glass, fullScreenEdge, fsSides, fsLight, waveFromCentre, trayWaves;
-    private volatile int style, barLook, waveLook, insideWave, sensitivity, colourMode, preset, gradient, taskbar, taskbarLook;
+    private volatile int style, barLook, waveLook, insideWave, sensitivity, colourMode, preset, gradient, taskbarLook;
     private volatile string customColour = "8FE3FF";
     private volatile int maxFPSv;
     private double lookScalev = 1;
@@ -149,7 +147,6 @@ public sealed class Settings
         colourMode = (int)E(S("colourMode", ""), ColourMode.preset);
         preset = I("preset"); gradient = I("gradient");
         customColour = S("customColour", "8FE3FF");
-        taskbar = (int)E(S("taskbar", ""), TaskbarMode.keep);
         taskbarLook = (int)E(S("taskbarLook", ""), TaskbarLook.edge);
         try { maxFPSv = (int)(Raw("maxFPS")?.GetValue<double>() ?? 0); } catch { maxFPSv = 0; }
         try { lookScalev = Raw("lookScale")?.GetValue<double>() ?? 1; } catch { lookScalev = 1; }
@@ -186,7 +183,6 @@ public sealed class Settings
     public int Preset { get => preset; set => Set("preset", value); }
     public int Gradient { get => gradient; set => Set("gradient", value); }
     public Rgb CustomColour { get => Rgb.FromHex(customColour); set => Set("customColour", value.Hex); }
-    public TaskbarMode Taskbar { get => (TaskbarMode)taskbar; set => Set("taskbar", value.ToString()); }
     public TaskbarLook TaskbarLook { get => (TaskbarLook)taskbarLook; set => Set("taskbarLook", value.ToString()); }
     /// The frame-rate cap: 45 unless "maxFPS" is set in the file (the Mac read it from its defaults the same way).
     public double MaxFPS => maxFPSv > 0 ? maxFPSv : 45;

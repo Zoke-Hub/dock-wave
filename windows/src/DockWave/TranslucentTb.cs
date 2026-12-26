@@ -1,6 +1,7 @@
-// Dock Wave · TranslucentTB rides along. While Dock Wave is on, TranslucentTB runs with the taskbar clear and its
-// own tray icon hidden; switching Dock Wave off, or quitting it, closes TranslucentTB, and the taskbar goes back to
-// its normal look. Nothing happens when TranslucentTB isn't installed (the Microsoft Store version is the one used).
+// Dock Wave · TranslucentTB rides along. While Dock Wave is on and its look goes round the apps, TranslucentTB runs with
+// the taskbar clear and its own tray icon hidden; along the edge, switched off, or on quitting, it closes TranslucentTB,
+// and the taskbar goes back to its normal look. Nothing happens when TranslucentTB isn't installed (the Microsoft Store
+// version is the one used).
 // Needs: TranslucentTB's own settings file. Gives: TranslucentTb.Start, Stop (called by TrayApp.cs).
 using System.Diagnostics;
 using System.Text.Json;

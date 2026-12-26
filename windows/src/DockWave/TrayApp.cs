@@ -1,4 +1,4 @@
-// Dock Wave · the tray app: the icon, its menu (in the Mac menu's order), the settings it changes, the colours,
+// Dock Wave · the tray app: the icon, its menu, the settings it changes, the colours,
 // the status lines and the small status file. The port of main.swift.
 // Needs: Overlay.cs, Settings.cs, Palette.cs, Cover.cs, Icons.cs, TranslucentTb.cs; updates in TrayApp.Updates.cs.
 // Gives: TrayApp, MenuBuilder, MenuTheme, AppOptions.
@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
+using DockWave.Audio;
 using DockWave.Core;
 using Microsoft.Win32;
 using static DockWave.Native;
@@ -113,15 +114,23 @@ internal sealed partial class TrayApp : NativeWindow, IDisposable
         if (settings.Enabled && settings.ColourMode == ColourMode.cover) cover.Start(); else cover.Stop();
         overlay.SettingsChanged();
         if (!settings.Enabled) { WriteStatus(); TrimSoon(3000); }
-        if (withTranslucentTb && TranslucentTb.Installed && translucentTbOn != settings.Enabled)
+        bool clear = settings.Enabled && settings.TaskbarLook == TaskbarLook.dock;
+        if (withTranslucentTb && TranslucentTb.Installed && translucentTbOn != clear)
         {
-            translucentTbOn = settings.Enabled;
-            if (settings.Enabled) TranslucentTb.Start(TtbLog); else TranslucentTb.Stop(false, TtbLog);
+            translucentTbOn = clear;
+            if (clear) TranslucentTb.Start(TtbLog); else TranslucentTb.Stop(false, TtbLog);
         }
     }
 
-    /// The menu's "Install TranslucentTB": its Microsoft Store page opens (Get installs it); Dock Wave watches for it
-    /// for 10 minutes and starts it, set to clear, the moment it's there.
+    /// The menu's "Round the apps": TranslucentTB hides the taskbar for it, so without it its Store page opens too.
+    private void RoundTheApps()
+    {
+        settings.TaskbarLook = TaskbarLook.dock;
+        if (withTranslucentTb && !TranslucentTb.Installed) InstallTranslucentTb();
+    }
+
+    /// Its Microsoft Store page opens (Get installs it); Dock Wave watches for it
+    /// for 10 minutes and hides the taskbar with it the moment it's there.
     private void InstallTranslucentTb()
     {
         try { Process.Start(new ProcessStartInfo(TranslucentTb.StorePage) { UseShellExecute = true }); TtbLog("TranslucentTB: Store page opened"); }
@@ -272,7 +281,6 @@ internal sealed partial class TrayApp : NativeWindow, IDisposable
         b.Item(menu, "Dock Wave on", () => settings.Enabled = !settings.Enabled, on: settings.Enabled);
         b.Separator(menu);
 
-        b.Header(menu, "Look");
         // Bars ▸ and Waves ▸ side menus; the parent is ticked when its style is the one in use
         var bm = b.Sub(menu, "Bars", on: settings.Style == Style.bars);
         foreach (var look in Enum.GetValues<BarLook>())
@@ -288,59 +296,6 @@ internal sealed partial class TrayApp : NativeWindow, IDisposable
         b.Header(wm, "Beats travel");
         b.Item(wm, "From the Dock's ends", () => settings.WaveFromCentre = false, on: !settings.WaveFromCentre);
         b.Item(wm, "From the Dock's centre", () => settings.WaveFromCentre = true, on: settings.WaveFromCentre);
-        b.Separator(menu);
-
-        b.Header(menu, "Show");
-        b.Item(menu, "Glass reflection", () => settings.Glass = !settings.Glass, on: settings.Glass);
-        b.Item(menu, "Beside the Dock", () => { settings.Outside = !settings.Outside; if (!settings.Outside && !settings.Inside) settings.Inside = true; }, on: settings.Outside);
-        b.Item(menu, "Inside the Dock", () => { settings.Inside = !settings.Inside; if (!settings.Outside && !settings.Inside) settings.Outside = true; }, on: settings.Inside);
-        b.Separator(menu);
-
-        // Where the look lives decides what these switches are (Zoke, 16 Dec 2026). With the taskbar kept and always
-        // showing, the waves and the edge light are the look ON THE TASKBAR, so they sit under that name, and "Show in
-        // full screen" only adds the screen's edge for full-screen apps. With the taskbar hiding itself, the screen's
-        // edge the taskbar is on is where the look lives, so the Mac's "Full screen" section stands as it is.
-        var g = overlay.Tracker.Geometry;
-        // (any side: the looks follow the taskbar to the top, left or right; Zoke, 2026-12-18)
-        bool onTaskbar = settings.Taskbar == TaskbarMode.keep && g is { AutoHide: false };
-        if (onTaskbar)
-        {
-            // where the look stands on the taskbar: B1 along its inner edge, or the Dock looks round the apps (the
-            // switches under "Show" are those Dock looks' parts); Waves and Bottom edge light belong to the inner edge
-            bool alongEdge = settings.TaskbarLook == TaskbarLook.edge;
-            b.Header(menu, "On the taskbar");
-            b.Item(menu, g!.Edge == TaskbarEdge.bottom ? "Along the top edge" : "Along the inner edge", () => settings.TaskbarLook = TaskbarLook.edge, on: alongEdge);
-            b.Item(menu, "Round the apps", () => settings.TaskbarLook = TaskbarLook.dock, on: !alongEdge);
-            b.Item(menu, "      Waves round the tray", () => settings.TrayWaves = !settings.TrayWaves, on: settings.TrayWaves, enabled: !alongEdge);
-            // TranslucentTB clears the taskbar so the looks sit under its icons, on their own dark boxes
-            if (withTranslucentTb && !TranslucentTb.Installed)
-                b.Item(menu, "      Install TranslucentTB (clear taskbar)…", InstallTranslucentTb, enabled: !alongEdge);
-            if (settings.Style == Style.wave)          // bars have no parts: the look on the taskbar is simply on
-            {
-                b.Item(menu, "      Waves", () => settings.FsSides = !settings.FsSides, on: settings.FsSides, enabled: alongEdge);
-                b.Item(menu, "      Bottom edge light", () => settings.FsLight = !settings.FsLight, on: settings.FsLight, enabled: alongEdge);
-            }
-            b.Separator(menu);
-            b.Header(menu, "Full screen");
-            b.Item(menu, "Show in full screen", () => settings.FullScreenEdge = !settings.FullScreenEdge, on: settings.FullScreenEdge);
-        }
-        else
-        {
-            b.Header(menu, "Full screen");
-            b.Item(menu, "Show in full screen", () => settings.FullScreenEdge = !settings.FullScreenEdge, on: settings.FullScreenEdge);
-            // with waves, full screen has its own two parts; with bars it is simply on or off
-            if (settings.Style == Style.wave)
-            {
-                b.Item(menu, "      Waves", () => settings.FsSides = !settings.FsSides, on: settings.FsSides, enabled: settings.FullScreenEdge);
-                b.Item(menu, "      Bottom edge light", () => settings.FsLight = !settings.FsLight, on: settings.FsLight, enabled: settings.FullScreenEdge);
-            }
-        }
-        b.Separator(menu);
-
-        var tm = b.Sub(menu, "Taskbar");
-        b.Item(tm, "Keep the taskbar", () => settings.Taskbar = TaskbarMode.keep, on: settings.Taskbar == TaskbarMode.keep);
-        b.Item(tm, "Hide the taskbar, keep the icons (coming next)", null, on: settings.Taskbar == TaskbarMode.dock, enabled: false);
-
         var cm = b.Sub(menu, "Colour");
         for (int i = 0; i < Palette.Presets.Length; i++)
         {
@@ -374,6 +329,37 @@ internal sealed partial class TrayApp : NativeWindow, IDisposable
             b.Item(sm, char.ToUpperInvariant(sv.ToString()[0]) + sv.ToString()[1..], () => settings.Sensitivity = sv, on: settings.Sensitivity == sv);
         b.Separator(menu);
 
+        // Where the look goes decides the taskbar too (Zoke, 2026-12-27): round the apps, TranslucentTB hides it; along the
+        // edge, Windows' own stays. Show holds only the parts that look has. (Any side: the looks follow the taskbar.)
+        var g = overlay.Tracker.Geometry;
+        bool alongEdge = settings.TaskbarLook == TaskbarLook.edge;
+        var tm = b.Sub(menu, "Taskbar");
+        b.Item(tm, TranslucentTb.Installed ? "Round the apps (hide taskbar)" : "Round the apps (hide taskbar, get TranslucentTB)…", RoundTheApps, on: !alongEdge);
+        b.Item(tm, (g is null or { Edge: TaskbarEdge.bottom } ? "Along the top edge" : "Along the inner edge") + " (keep taskbar)", () => settings.TaskbarLook = TaskbarLook.edge, on: alongEdge);
+        if (!alongEdge)
+        {
+            b.Separator(tm);
+            var pm = b.Sub(tm, "Show");
+            b.Item(pm, "Beside the apps", () => { settings.Outside = !settings.Outside; if (!settings.Outside && !settings.Inside) settings.Inside = true; }, on: settings.Outside);
+            b.Item(pm, "Inside the box", () => { settings.Inside = !settings.Inside; if (!settings.Outside && !settings.Inside) settings.Outside = true; }, on: settings.Inside);
+            b.Item(pm, "Round the tray", () => settings.TrayWaves = !settings.TrayWaves, on: settings.TrayWaves);
+            b.Item(pm, "Glass reflection", () => settings.Glass = !settings.Glass, on: settings.Glass);
+        }
+
+        // The edge's waves and light are the same two switches on the taskbar and in full screen, so they stand once:
+        // under Taskbar while the look runs along an always-showing taskbar, else under Full screen. Bars have no parts.
+        var fm = b.Sub(menu, "Full screen");
+        b.Item(fm, "Show in full screen", () => settings.FullScreenEdge = !settings.FullScreenEdge, on: settings.FullScreenEdge);
+        if (settings.Style == Style.wave)
+        {
+            bool onTaskbar = alongEdge && g is { AutoHide: false };
+            var parent = onTaskbar ? tm : fm;
+            b.Separator(parent);
+            var em = b.Sub(parent, "Show");
+            b.Item(em, "Waves", () => settings.FsSides = !settings.FsSides, on: settings.FsSides, enabled: onTaskbar || settings.FullScreenEdge);
+            b.Item(em, "Bottom edge light", () => settings.FsLight = !settings.FsLight, on: settings.FsLight, enabled: onTaskbar || settings.FullScreenEdge);
+        }
+
         // which apps it reacts to: the built-in music and video apps, plus any added here
         var lm = b.Sub(menu, "Reacts to");
         b.Header(lm, "Music and video apps");
@@ -401,28 +387,30 @@ internal sealed partial class TrayApp : NativeWindow, IDisposable
             b.Item(lm, $"Add {name}", () => AddApp(exe));
         }
         b.Item(lm, "Add an app…", AddAppFromDialog);
-        b.Item(menu, "Open at login", ToggleLogin, on: OpensAtLogin());
+
+        var om = b.Sub(menu, "Settings");
+        b.Item(om, "Open at login", ToggleLogin, on: OpensAtLogin());
+        b.Separator(om);
+        b.Header(om, "Updates");
+        b.Item(om, "Check automatically", () => settings.AutoCheckUpdates = !settings.AutoCheckUpdates, on: settings.AutoCheckUpdates);
+        b.Item(om, "Install automatically", () => settings.AutoInstallUpdates = !settings.AutoInstallUpdates, on: settings.AutoInstallUpdates);
+        b.Item(om, "Check now…", CheckByHand, enabled: !updater.Busy);
         b.Separator(menu);
 
-        // updates from GitHub
-        if (updater.Progress != null && (updater.Busy || updater.Progress.StartsWith("Couldn't")))
-            b.Item(menu, updater.Progress, null, enabled: false);
-        if (updater.Found is { } rel && !updater.Busy) b.Item(menu, $"Install Dock Wave {rel.Text}…", OfferUpdate);
-        b.Item(menu, "Check for Updates…", CheckByHand, enabled: !updater.Busy);
-        b.Item(menu, "Check for updates automatically", () => settings.AutoCheckUpdates = !settings.AutoCheckUpdates, on: settings.AutoCheckUpdates);
-        b.Item(menu, "Install updates automatically", () => settings.AutoInstallUpdates = !settings.AutoInstallUpdates, on: settings.AutoInstallUpdates);
-        b.Separator(menu);
+        // an update found or on its way stands in the menu itself, so it's seen
+        bool progress = updater.Progress != null && (updater.Busy || updater.Progress.StartsWith("Couldn't"));
+        if (progress) b.Item(menu, updater.Progress!, null, enabled: false);
+        if (updater.Found is { } rel && !updater.Busy) { b.Item(menu, $"Install Dock Wave {rel.Text}…", OfferUpdate); progress = true; }
+        if (progress) b.Separator(menu);
 
         // status lines, and a link to the right settings page when something's missing
         if (settings.Enabled)
         {
             string sound = overlay.AudioStatus;
-            bool soundOk = sound == "Listening";
-            b.Status(menu, $"Sound: {sound}", soundOk);
+            b.Status(menu, $"Sound: {sound}", AudioEngine.IsOkStatus(sound));
             string tb = overlay.Tracker.Status; bool tbOk = overlay.Tracker.StatusOk;
-            b.Status(menu, tb, tbOk);
-            if (!tbOk) b.Item(menu, "Open Taskbar settings…", () => OpenUri("ms-settings:taskbar"));
-            if (!soundOk) b.Item(menu, "Open Sound settings…", () => OpenUri("ms-settings:sound"));
+            if (!tbOk) { b.Status(menu, tb, tbOk); b.Item(menu, "Open Taskbar settings…", () => OpenUri("ms-settings:taskbar")); }
+            if (sound.Contains("Couldn't")) b.Item(menu, "Open Sound settings…", () => OpenUri("ms-settings:sound"));
         }
         else
         {
@@ -535,7 +523,7 @@ internal sealed partial class TrayApp : NativeWindow, IDisposable
             var lines = new[]
             {
                 $"time: {DateTime.Now:yyyy-MM-dd HH:mm:ss}",
-                $"enabled: {settings.Enabled}  style: {settings.Style}  taskbar: {settings.Taskbar}  full screen: {settings.FullScreenEdge}",
+                $"enabled: {settings.Enabled}  style: {settings.Style}  taskbar: {settings.TaskbarLook}  full screen: {settings.FullScreenEdge}",
                 $"{overlay.Tracker.Status}",
                 $"sound: {overlay.AudioStatus}  loudness {overlay.Audio.Loudness:0.000}  notes {overlay.Audio.OnsetCount}",
                 $"overlay: {overlay.DebugState}  sleeping {overlay.IsSleeping}",
