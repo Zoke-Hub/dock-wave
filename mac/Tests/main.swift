@@ -60,5 +60,23 @@ check("two colours", picked([("C83232", 40), ("2850B4", 24)]) == ["D93636", "306
 check("one colour", picked([("C83232", 64)]) == ["FF9696", "C31B1B"])
 check("grey", picked([("808080", 64)]) == ["F4F7FA", "C9D3DE"])
 
+// a cover's accents
+func hues(_ p: [(String, Int)]) -> [Double] {
+    Palette.accents(in: pic(p)).map { c in OKColour(r: c.redComponent, g: c.greenComponent, b: c.blueComponent).hue }
+}
+func near(_ a: Double, _ b: Double) -> Bool { abs(remainder(a - b, 360)) < 20 }
+let red = 27.0, blue = 262.0                       // where red and blue sit on the OKLCH wheel
+let skin = hues([("C89878", 58), ("E02020", 6)])   // a small red title beside a lot of skin
+check("a small accent leads over skin", skin.count == 3 && near(skin[1], red))
+let mixed = hues([("2050D0", 40), ("E02020", 8), ("C89878", 16)])
+check("both accents found", mixed.count == 3 && mixed.contains { near($0, red) } && mixed.contains { near($0, blue) })
+let yellow = 105.0
+let title = hues([("101418", 48), ("E8E020", 11), ("E02020", 5)])   // a big yellow title and a small red badge
+check("the bigger accent leads", title.count == 3 && near(title[1], yellow) && near(title[2], red))
+check("skin is never a second colour", !mixed.contains { near($0, 60) })
+check("one accent: its own shades", hues([("E02020", 64)]).allSatisfy { near($0, red) })
+check("grey cover: soft whites", Palette.accents(in: pic([("808080", 64)])).map { $0.hexString } == ["C9D3DE", "F4F7FA", "C9D3DE"])
+check("black cover: soft whites", Palette.accents(in: pic([("000000", 64)])).count == 3)
+
 print("\(passed) passed, \(failed) failed")
 exit(failed == 0 ? 0 : 1)

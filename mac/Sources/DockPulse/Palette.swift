@@ -1,5 +1,5 @@
 // Dock Wave · colours: the presets and gradients, and the colours read from the wallpaper or the playing cover.
-// Needs: Settings (which colour is chosen), Screen Recording for a shuffling wallpaper, Automation for Cover.
+// Needs: Accents (a cover's colours), Settings (which colour is chosen), Screen Recording for a shuffling wallpaper, Automation for Cover.
 // Gives: Palette (presets, gradients, strongest), WallpaperColour, CoverColour.
 import AppKit
 import ScreenCaptureKit
@@ -31,6 +31,7 @@ final class WallpaperColour {
 
     func start() {
         timer = Timer.scheduledTimer(withTimeInterval: 4, repeats: true) { [weak self] _ in self?.refresh(force: false) }
+        RunLoop.main.add(timer!, forMode: .common)
         refresh(force: true)
     }
 
@@ -92,7 +93,7 @@ final class WallpaperColour {
 
 }
 
-// shared by the wallpaper and the cover colours
+// for the wallpaper colours (a cover's come from Palette.accents)
 extension Palette {
     /// The picture's two most vibrant main colours (not a muddy average), made bright enough to glow, for a gradient.
     static func strongest(in img: CGImage, crop: CGRect?) -> [NSColor] {
@@ -159,6 +160,8 @@ final class CoverColour {
     func start() {
         guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.check() }
+        // also while the menu is open: a click on the menu icon can leave the app waiting for the button's release
+        RunLoop.main.add(timer!, forMode: .common)
         check()
     }
     func stop() { timer?.invalidate(); timer = nil }
@@ -169,12 +172,50 @@ final class CoverColour {
     private static func run(_ src: String, _ id: String, _ refused: inout [String]) -> NSAppleEventDescriptor? {
         var err: NSDictionary?
         let r = NSAppleScript(source: src)?.executeAndReturnError(&err)
-        // -1743: not allowed; -1744: would need asking, but can't ask now
-        if let n = err?[NSAppleScript.errorNumber] as? Int, n == -1743 || n == -1744,
+        note(err?[NSAppleScript.errorNumber] as? Int, id, &refused)
+        return r
+    }
+    /// -1743: not allowed; -1744: would need asking, but can't ask now
+    private static func note(_ error: Int?, _ id: String, _ refused: inout [String]) {
+        if error == -1743 || error == -1744,
            let name = NSRunningApplication.runningApplications(withBundleIdentifier: id).first?.localizedName {
             refused.append(name)
         }
-        return r
+    }
+
+    /// The addresses of a browser's tabs, the front window's tab first. A script can only name an app, and other tools
+    /// run hidden copies of the same browser that may answer instead, so with several copies running the visible one is
+    /// asked by its process. Nil when only hidden copies run, or it doesn't answer.
+    private static func tabAddresses(_ id: String, _ refused: inout [String]) -> [String]? {
+        let copies = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+        guard let visible = copies.first(where: { $0.activationPolicy == .regular }) else { return nil }
+        let safari = id == "com.apple.Safari"
+        if copies.count > 1 {
+            let windows = BrowserEvent.every("cwin", of: .null())
+            let front = BrowserEvent.property(safari ? "cTab" : "acTa", of: BrowserEvent.first("cwin", of: .null()))
+            let all = BrowserEvent.every(safari ? "bTab" : "CrTb", of: windows)
+            var out: [String] = []
+            for tabs in [front, all] {
+                do { out += try BrowserEvent.get(BrowserEvent.property(safari ? "pURL" : "URL ", of: tabs), from: visible.processIdentifier) }
+                catch { note((error as NSError).code, id, &refused); if !refused.isEmpty { return nil } }
+            }
+            return out
+        }
+        let script = """
+        tell application id "\(id)"
+          set out to {}
+          try
+            set end of out to URL of \(safari ? "current tab" : "active tab") of front window
+          end try
+          repeat with w in windows
+            repeat with t in tabs of w
+              set end of out to URL of t
+            end repeat
+          end repeat
+          return out
+        end tell
+        """
+        return run(script, id, &refused).map(BrowserEvent.strings)
     }
 
     /// One look, all on the background queue: what's playing, and if it's new, its picture and colours.
@@ -193,7 +234,7 @@ final class CoverColour {
                let img = CGImageSourceCreateThumbnailAtIndex(src, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
                                                                     kCGImageSourceThumbnailMaxPixelSize: 256] as CFDictionary) {
                 self.lastKey = key
-                result = (key, Palette.strongest(in: img, crop: nil))
+                result = (key, Palette.accents(in: img))
             }
             DispatchQueue.main.async {
                 self.busy = false
@@ -234,24 +275,8 @@ final class CoverColour {
         // browsers: the front window's tab if it's a YouTube video, else the first YouTube video tab found
         let browsers = ["com.google.Chrome", "com.brave.Browser", "com.microsoft.edgemac", "company.thebrowser.Browser", "com.apple.Safari"]
         for id in browsers where running(id) {
-            let active = id == "com.apple.Safari" ? "current tab" : "active tab"
-            let script = """
-            tell application id "\(id)"
-              set out to {}
-              try
-                set end of out to URL of \(active) of front window
-              end try
-              repeat with w in windows
-                repeat with t in tabs of w
-                  set end of out to URL of t
-                end repeat
-              end repeat
-              return out
-            end tell
-            """
-            guard let r = run(script, id, &refused), r.numberOfItems > 0 else { continue }
-            for i in 1...r.numberOfItems {
-                if let u = r.atIndex(i)?.stringValue, let vid = youTubeID(u) {
+            for u in tabAddresses(id, &refused) ?? [] {
+                if let vid = youTubeID(u) {
                     return ("youtube " + vid, {
                         for size in ["maxresdefault", "hqdefault"] {
                             if let url = URL(string: "https://i.ytimg.com/vi/\(vid)/\(size).jpg"),
@@ -273,5 +298,43 @@ final class CoverColour {
         }
         if host == "youtu.be" { return c.path.split(separator: "/").first.map(String.init) }
         return nil
+    }
+}
+
+/// Apple Events built by hand, because a script can't be sent to one process.
+enum BrowserEvent {
+    private static func code(_ s: String) -> OSType { s.utf8.reduce(0) { $0 << 8 | OSType($1) } }
+    private static func object(_ want: String, _ form: String, _ which: NSAppleEventDescriptor, of parent: NSAppleEventDescriptor) -> NSAppleEventDescriptor {
+        let r = NSAppleEventDescriptor.record()
+        r.setDescriptor(NSAppleEventDescriptor(typeCode: code(want)), forKeyword: code("want"))
+        r.setDescriptor(NSAppleEventDescriptor(enumCode: code(form)), forKeyword: code("form"))
+        r.setDescriptor(which, forKeyword: code("seld"))
+        r.setDescriptor(parent, forKeyword: code("from"))
+        return r.coerce(toDescriptorType: code("obj ")) ?? r
+    }
+    static func every(_ kind: String, of parent: NSAppleEventDescriptor) -> NSAppleEventDescriptor {
+        var all = code("all ")
+        return object(kind, "indx", NSAppleEventDescriptor(descriptorType: code("abso"), bytes: &all, length: 4)!, of: parent)
+    }
+    static func first(_ kind: String, of parent: NSAppleEventDescriptor) -> NSAppleEventDescriptor {
+        object(kind, "indx", NSAppleEventDescriptor(int32: 1), of: parent)
+    }
+    static func property(_ name: String, of parent: NSAppleEventDescriptor) -> NSAppleEventDescriptor {
+        object("prop", "prop", NSAppleEventDescriptor(typeCode: code(name)), of: parent)
+    }
+    /// The strings an app answers with; throws with the Apple Event error number as the code.
+    static func get(_ what: NSAppleEventDescriptor, from pid: pid_t) throws -> [String] {
+        let e = NSAppleEventDescriptor(eventClass: code("core"), eventID: code("getd"),
+                                       targetDescriptor: NSAppleEventDescriptor(processIdentifier: pid),
+                                       returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
+        e.setParam(what, forKeyword: code("----"))
+        let reply = try e.sendEvent(options: .waitForReply, timeout: 10)
+        if let n = reply.paramDescriptor(forKeyword: code("errn"))?.int32Value, n != 0 { throw NSError(domain: NSOSStatusErrorDomain, code: Int(n)) }
+        return reply.paramDescriptor(forKeyword: code("----")).map(strings) ?? []
+    }
+    /// every string in an answer, lists inside lists included
+    static func strings(_ d: NSAppleEventDescriptor) -> [String] {
+        guard d.descriptorType == code("list") else { return d.stringValue.map { [$0] } ?? [] }
+        return d.numberOfItems > 0 ? (1...d.numberOfItems).flatMap { d.atIndex($0).map(strings) ?? [] } : []
     }
 }

@@ -1,5 +1,5 @@
 // Dock Wave · colours: presets, gradients, a custom colour, or the wallpaper's strongest colour.
-// Needs: Settings.cs (the colour mode). Gives: Rgb, Palette, WallpaperColour (Strongest is also used by Cover.cs).
+// Needs: Settings.cs (the colour mode). Gives: Rgb, Palette, WallpaperColour.
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;

@@ -36,7 +36,9 @@ if [ -n "${VERSION:-}" ]; then
 fi
 # the same certificate every time: macOS then keeps the app's permissions, and updates can check who made them
 CERT="${SIGN:-D063D6BBED3875084C445FAE2159CD4B04749EBB}"
-if ! { security find-certificate -a -Z; } 2>/dev/null | grep -qF -- "$CERT"; then
+# (the whole list is read first: piped into grep -q, the check failed at random and the app came out ad-hoc)
+CERTS=$(security find-certificate -a -Z 2>/dev/null || true)
+if [[ "$CERTS" != *"$CERT"* ]]; then
   CERT=-; echo "note: signing certificate not on this Mac, so signed ad-hoc (updates will refuse this copy)"
 fi
 codesign --force --sign "$CERT" --identifier com.zoke.dockpulse "$OUT" 2>/dev/null || { echo "SIGNING FAILED"; exit 1; }

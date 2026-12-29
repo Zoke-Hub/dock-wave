@@ -33,7 +33,7 @@ public enum ColourMode
     wallpaperWhole,  // strongest colour of the whole wallpaper
     wallpaperDock,   // strongest colour of the wallpaper behind the taskbar
     mood,            // keeps changing with the music's beat and mood
-    cover,           // strongest colours of the cover of what's playing (album art or video thumbnail)
+    cover,           // accent colours of the cover of what's playing (album art or video thumbnail)
 }
 
 public enum Sensitivity { low, medium, high }

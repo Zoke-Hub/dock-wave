@@ -16,6 +16,7 @@ CHANGES = [
     ('the glass, beat pulses or a look\'s fade in and out', 'src/DockWave.Render/Looks.cs'),
     ('where the boxes go round the apps or the tray', 'src/DockWave/OverlayDock.cs'),
     ('the colours, their fade or the mood colours', 'src/DockWave/OverlayColours.cs (choices: Palette.cs, Cover.cs)'),
+    ('which colours a cover gives', 'src/DockWave/Accents.cs (tests: tools/ColourCheck)'),
     ('when the looks show, hide or fade with the music', 'src/DockWave/Overlay.cs'),
     ('a menu item', 'src/DockWave/TrayApp.cs (its setting: Settings.cs)'),
     ('updates', 'src/DockWave/Updater.cs, TrayApp.Updates.cs; the setup file: setup/DockWave.iss'),
@@ -29,7 +30,7 @@ def header(path):
         if not line.startswith('//'): break
         text.append(line[2:].strip())
     h = ' '.join(t for t in text if t)
-    h = re.sub(r'^(Dock Wave ·|AudioProbe ·|RenderCheck:)\s*', '', h)
+    h = re.sub(r'^(Dock Wave ·|AudioProbe ·|RenderCheck:|ColourCheck:)\s*', '', h)
     holds = re.split(r'(?<=[.)])\s', h, 1)[0]
     needs = re.search(r'Needs:\s*(.*?)(?:\s*Gives:|$)', h)
     gives = re.search(r'Gives:?\s*(.*?)$', h)

@@ -1,6 +1,6 @@
-// Dock Wave · the "Cover" colour: the two strongest colours of the cover of whatever is playing (a song's album art,
+// Dock Wave · the "Cover" colour: the accent colours of the cover of whatever is playing (a song's album art,
 // a video's thumbnail), read through Windows' media controls (point 9 of the Mac update of 2026-12-16).
-// Needs: Windows.Media.Control (Windows 10 1809 or later), WallpaperColour.Strongest. Gives: Colours, Blocked, OnChange.
+// Needs: Windows.Media.Control (Windows 10 1809 or later), Accents. Gives: Colours, Blocked, OnChange.
 using System.Security.Cryptography;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
@@ -15,7 +15,7 @@ namespace DockWave;
 /// that still carries the old picture changes nothing until its own picture arrives.
 public sealed class CoverColour
 {
-    /// The last cover's two colours; null until the first cover is read.
+    /// The last cover's three colours, the leading one in the middle; null until the first cover is read.
     public Rgb[]? Colours { get; private set; }
     /// Windows refused the media controls (privacy settings or policy).
     public bool Blocked { get; private set; }
@@ -142,7 +142,7 @@ public sealed class CoverColour
                         {
                             using var ms = new MemoryStream(bytes);
                             using var img = WallpaperColour.LoadThumbnail(ms);
-                            found = img == null ? null : WallpaperColour.Strongest(img, null);
+                            found = img == null ? null : Accents.Of(img);
                             status = $"{app}: \"{props.Title}\"";
                             if (found == null) key = null;
                         }

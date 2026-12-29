@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updater.start()
         // a small status file, rewritten every second, for checking the app without opening its menu. It names what is
         // playing, so it is only written where it was asked for: defaults write com.zoke.dockpulse statusFile -bool true
-        if settings.statusFile { Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.writeStatus() } }
+        if settings.statusFile { RunLoop.main.add(Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.writeStatus() }, forMode: .common) }
     }
 
     private func writeStatus() {

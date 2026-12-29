@@ -4,6 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 UNIVERSAL=1 ./build.sh
+# a setup file signed ad-hoc loses the app's permissions and is refused as an update, so it is only made when asked for
+if [ "${SIGN:-}" != - ] && codesign -dv "build/Dock Wave.app" 2>&1 | grep "Signature=adhoc" >/dev/null; then
+  echo "STOPPED: the app is not signed with the certificate (SIGN=- makes an ad-hoc setup file for testing)"; exit 1
+fi
 V=$(plutil -extract CFBundleShortVersionString raw "build/Dock Wave.app/Contents/Info.plist")
 DMG="build/Dock-Wave-$V-mac.dmg"
 T=$(mktemp -d); trap 'hdiutil detach "$T/disk" -quiet 2>/dev/null || true; rm -rf "$T"' EXIT

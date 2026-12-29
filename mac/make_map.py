@@ -11,7 +11,7 @@ CHANGE = [
     ("when the full-screen or Dock look switches, frame rate, windows", "Overlay.swift"),
     ("the Dock's measured box, magnification, full-screen detection", "DockTracker.swift"),
     ("how sound is heard and split into bands, which apps", "AudioEngine.swift"),
-    ("colours: presets, wallpaper, Cover", "Palette.swift (+ ColourMode in Settings.swift)"),
+    ("colours: presets, wallpaper, Cover", "Palette.swift, a cover's accents in Accents.swift (+ ColourMode in Settings.swift)"),
     ("a menu item", "main.swift (+ its setting in Settings.swift)"),
     ("updates: what counts as one, when to check", "UpdateRules.swift"),
     ("updates: download, checks, swapping the app, the window", "Updater.swift"),
