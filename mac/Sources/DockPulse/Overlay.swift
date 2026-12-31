@@ -244,6 +244,7 @@ final class OverlayController {
             if g.fullScreen { setEdge(.full(app: app, forFullApp: true), g, now) }       // the Dock hid again
             else if !(front == app && stillThere) { setEdge(.off, g, now) }
         }
+        putBackIfGone(g, now)
         let edgeOn = edgeLook != .off, held = edgeLook.isHeld
         // held: the waves settle and fade out quickly (about 0.35 s), drawn behind the Dock; back at the old pace
         edgeQuiet += ((held ? 1 : 0) - edgeQuiet) * (held ? 0.18 : 0.07)
@@ -349,7 +350,16 @@ final class OverlayController {
         edgeView.clear()
         edgeWindow.orderOut(nil); edgeWindow.orderFrontRegardless()
     }
-    var edgeState: String { "edge \(edgeLook) window visible \(edgeWindow.isVisible) onActiveSpace \(edgeWindow.isOnActiveSpace)  dock look \(dockLook)" }
+    /// The full-screen look is on but its window isn't on the screen showing (taken down with the Dock's place, by a
+    /// display change, or never placed): it is put back. Only after 1.5 s settled, so never in the middle of a switch.
+    private func putBackIfGone(_ g: DockGeometry, _ now: CFTimeInterval) {
+        guard case .full = edgeLook, g.fullScreen, !g.dockOnScreen, now - spaceChangedAt > 0.8,
+              !(edgeWindow.isVisible && edgeWindow.isOnActiveSpace) else { goneSince = nil; return }
+        guard let since = goneSince else { goneSince = now; return }
+        if now - since > 1.5 { attachEdgeWindow(); goneSince = nil; putBack += 1 }
+    }
+    private var goneSince: CFTimeInterval?, putBack = 0
+    var edgeState: String { "edge \(edgeLook) window visible \(edgeWindow.isVisible) onActiveSpace \(edgeWindow.isOnActiveSpace)  dock look \(dockLook)  put back \(putBack)" }
     private var dockSeenAt: CFTimeInterval = 0
     private var dockTop: CGFloat = 0
 

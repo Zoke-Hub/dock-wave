@@ -83,7 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let lines = [
             "time: \(Date())  version: \(updater.versionText)",
             "enabled: \(settings.enabled)  style: \(settings.style.rawValue)  outside: \(settings.outside)  inside: \(settings.inside)",
-            "accessibility: \(DockTracker.hasAccess(prompt: false))  raw list \(tracker.rawList)  last magnified list \(tracker.magnifiedList)",
+            "accessibility: \(DockTracker.hasAccess(prompt: false))  raw list \(tracker.rawList)  last magnified list \(tracker.magnifiedList)  missed \(tracker.missed)",
             "dock: \(g.map { "pill \($0.pill)  visible \($0.visible)  icons \($0.icons.count)  screen \($0.screen)" } ?? "not found")",
             "cover: \(settings.colourMode == .cover ? "on" : "off")  from \(cover.source)  colours \(cover.colours?.map { $0.hexString } ?? [])  refused \(cover.refused)",
             "sound: \(audioStatus)  loudness \(String(format: "%.3f", audio.loudness))  notes \(audio.onsetCount)  bass \(String(format: "%.3f", audio.bands.prefix(6).reduce(0, +) / 6))",

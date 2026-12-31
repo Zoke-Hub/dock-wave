@@ -113,14 +113,15 @@ final class DockTracker {
 
     private func poll() {
         guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
-            publish(nil); return
+            lost(); return
         }
         if app.processIdentifier != lastPID {
             lastPID = app.processIdentifier
             dockApp = AXUIElementCreateApplication(lastPID)
         }
         guard let dockApp, let list = children(of: dockApp).first(where: { role(of: $0) == kAXListRole as String }),
-              let listFrame = frame(of: list) else { publish(nil); return }
+              let listFrame = frame(of: list) else { lost(); return }
+        lostSince = nil
 
         rawList = listFrame
         let icons = children(of: list).filter { role(of: $0) == "AXDockItem" }.compactMap { frame(of: $0) }
@@ -216,6 +217,16 @@ final class DockTracker {
     private func isMagnifying() -> Bool {
         (CFPreferencesCopyAppValue("magnification" as CFString, "com.apple.dock" as CFString) as? Bool) ?? false
     }
+
+    /// The Dock didn't answer. One missed answer is common (the Dock is busy, or restarting), so its last place holds
+    /// for a second and a half before the looks are taken down.
+    private func lost() {
+        let now = CACurrentMediaTime()
+        if lostSince == nil { lostSince = now; missed += 1 }
+        if now - lostSince! > 1.5 { publish(nil) }
+    }
+    private var lostSince: CFTimeInterval?
+    private(set) var missed = 0                          // times the Dock stopped answering (for the status file)
 
     private func publish(_ g: DockGeometry?) {
         guard g != geometry else { return }
